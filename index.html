@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto-Roll RNG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🎲 Auto-Roll RNG</h1>
+
+  <div class="section">
+    <p><strong>Power:</strong> <span id="power">0</span></p>
+    <p><strong>Total Rolls:</strong> <span id="rolls">0</span></p>
+    <p><strong>Current Banner:</strong> <span id="bannerName">Loading...</span></p>
+    <p><strong>Expires In:</strong> <span id="bannerTimer">--:--:--</span></p>
+    <select id="bannerSelect"></select><br><br>
+    <button onclick="saveGame()">💾 Save</button>
+    <button onclick="loadGame()">📂 Load</button>
+  </div>
+
+  <div class="section">
+    <h3>📦 Inventory</h3>
+    <div class="inventory" id="inventory"></div>
+  </div>
+
+  <div class="section">
+    <h3>📜 Log</h3>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script src="banners.js"></script>
+  <script src="engine.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
