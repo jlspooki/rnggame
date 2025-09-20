@@ -1,6 +1,8 @@
 let power = 0;
 let rolls = 0;
 let inventory = {};
+let unluckyStreak = 0;
+const maxUnlucky = 10; // after 10 Commons, force Rare+
 
 function updateDisplay() {
   document.getElementById("power").textContent = power;
@@ -20,8 +22,23 @@ function logMessage(msg) {
 
 function rollItem() {
   rolls++;
-  let roll = Math.random();
-  let rarity = roll < 0.6 ? "Common" : roll < 0.85 ? "Rare" : roll < 0.97 ? "Epic" : "Legendary";
+
+  let rarity;
+  if (unluckyStreak >= maxUnlucky) {
+    rarity = Math.random() < 0.7 ? "Rare" : Math.random() < 0.9 ? "Epic" : "Legendary";
+    logMessage(`🎯 Luck Meter activated! Forced roll: ${rarity}`);
+    unluckyStreak = 0;
+  } else {
+    let roll = Math.random();
+    rarity = roll < 0.6 ? "Common" : roll < 0.85 ? "Rare" : roll < 0.97 ? "Epic" : "Legendary";
+  }
+
+  if (rarity === "Common") {
+    unluckyStreak++;
+  } else {
+    unluckyStreak = 0;
+  }
+
   let item = itemPool[rarity];
   let key = `${item.name} (${rarity})`;
   inventory[key] = (inventory[key] || 0) + 1;
@@ -57,12 +74,12 @@ function checkFusion(key, rarity) {
       logMessage(`Fusion success! Created ${fusedKey} → No change to power`);
     }
 
-    checkFusion(fusedKey, nextRarity); // Chain fusion
+    checkFusion(fusedKey, nextRarity);
   }
 }
 
 function saveGame() {
-  localStorage.setItem("autoRNGSave", JSON.stringify({ power, rolls, inventory }));
+  localStorage.setItem("autoRNGSave", JSON.stringify({ power, rolls, inventory, unluckyStreak }));
   logMessage("Game saved!");
 }
 
@@ -73,6 +90,7 @@ function loadGame() {
     power = data.power;
     rolls = data.rolls;
     inventory = data.inventory;
+    unluckyStreak = data.unluckyStreak || 0;
     updateDisplay();
     logMessage("Game loaded!");
   } else {
@@ -80,7 +98,7 @@ function loadGame() {
   }
 }
 
-// Initialize everything
+// Initialize
 populateBannerSelect();
 switchBanner();
 setInterval(rollItem, 1000);
